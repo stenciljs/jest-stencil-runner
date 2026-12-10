@@ -1,13 +1,8 @@
 import process from 'node:process';
 
 import { BUILD } from '@stencil/core/internal/app-data';
-import {
-  modeResolutionChain,
-  resetPlatform,
-  setErrorHandler,
-  stopAutoApplyChanges,
-  // @ts-expect-error - TODO: add types for this module
-} from '@stencil/core/internal/testing';
+// @ts-expect-error - TODO: add types for this module
+import * as testing from '@stencil/core/internal/testing';
 import { setupGlobal, teardownGlobal, type MockDocument, type MockNode, type MockWindow } from '@stencil/core/mock-doc';
 import * as customMatchers from './matcher/index.js';
 import { resetBuildConditionals } from './reset-build-conditionals';
@@ -43,14 +38,16 @@ export function setupJestStencil(): void {
 
   beforeEach(() => {
     // reset the platform for this new test
-    resetPlatform();
-    setErrorHandler(undefined);
+    testing.resetPlatform();
+    testing.setErrorHandler(undefined);
     resetBuildConditionals(BUILD);
-    modeResolutionChain.length = 0;
+    if (testing.modeResolutionChain) {
+      testing.modeResolutionChain.length = 0;
+    }
   });
 
   afterEach(() => {
-    stopAutoApplyChanges();
+    testing.stopAutoApplyChanges();
 
     // Remove each node from the mocked DOM
     // Without this step, a component's `disconnectedCallback`
