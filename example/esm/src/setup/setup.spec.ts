@@ -1,9 +1,21 @@
-import { describe, expect, it } from '@jest/globals';
+import { beforeAll, describe, expect, it } from '@jest/globals';
+// @ts-expect-error - Stencil does not provide types for its testing internals
+import * as testing from '@stencil/core/internal/testing';
 import { MockHTMLElement, type MockNode } from '@stencil/core/mock-doc';
 
 import { removeDomNodes } from 'jest-stencil-runner';
 
 describe('jest setup test framework', () => {
+  describe('mode resolution', () => {
+    beforeAll(() => {
+      testing.setMode(() => 'test');
+    });
+
+    it('clears the legacy mode chain before each test', () => {
+      expect(testing.modeResolutionChain?.length ?? 0).toBe(0);
+    });
+  });
+
   describe('removeDomNodes', () => {
     it('removes all children of the parent node', () => {
       const parentNode = new MockHTMLElement(null, 'div');
